@@ -1,0 +1,55 @@
+# Configuration du service de notifications.
+# Chargé au démarrage (chemin : argument CLI ou variable CONFIG_PATH, défaut ./config.toml).
+# Chaque section est indépendante : un provider dont la section est absente
+# (ou dont le champ clé est vide) n'est tout simplement pas activé.
+
+[server]
+bind = "0.0.0.0:8080"
+# Niveau de log : error | warn | info | debug | trace
+log_level = "info"
+
+[smtp]
+enabled = true
+# o2switch : SMTP mutualisé, port 587 avec STARTTLS (supporté aussi : 465 SSL, 26).
+host = "smtp.o2switch.net"
+port = 587
+from = "contact@tradintape.com"
+# Compte = adresse email complète o2switch. Le mot de passe peut venir de
+# l'environnement pour ne pas l'écrire en clair : passer = "${SMTP_PASS}"
+user = "contact@tradintape.com"
+pass = "${SMTP_PASS}"
+# Destinataire par défaut pour le mode `send-test` (surchargeable en argument).
+test_to = "contact@tradintape.com"
+
+[sendgrid]
+enabled = false
+api_key = ""
+from = "alerts@alpinlabs.fr"
+
+[twilio]
+enabled = false
+account_sid = ""
+auth_token = ""
+from = "+15550001111"
+
+[ovh_sms]
+enabled = false
+endpoint = "https://www.ovhtelecom.com/smsapi/"
+token = ""
+sender = "ALPINLABS"
+
+[slack]
+enabled = true
+# URL par défaut utilisée si la notification ne porte pas son propre webhook.
+default_webhook_url = "https://hooks.slack.com/services/XXX/YYY/ZZZ"
+
+[telegram]
+enabled = false
+bot_token = ""
+# chat_id par défaut (idem : surchargé par recipient.metadata["chat_id"]).
+default_chat_id = ""
+
+[retry]
+max_attempts = 3
+# Délai de base en millisecondes ; multiplié par 2^n à chaque tentative.
+base_delay_ms = 500

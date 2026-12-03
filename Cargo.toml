@@ -1,0 +1,25 @@
+[package]
+name = "notification-service"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "2"
+reqwest = { version = "0.12", features = ["json"] }
+lettre = { version = "0.11", default-features = false, features = ["tokio1", "tokio1-rustls-tls", "smtp-transport", "builder"] }
+axum = "0.7"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+[lib]
+name = "notification_service"
+path = "src/lib.rs"
+
+[[bin]]
+name = "notification-service"
+path = "src/main.rs"
