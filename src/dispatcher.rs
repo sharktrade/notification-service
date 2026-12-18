@@ -71,7 +71,7 @@ impl Dispatcher {
                 tokio::time::sleep(delay).await;
             }
         }
-        Err(last_err.unwrap_or(NotifyError::Unavailable("tentatives épuisées")))
+        Err(last_err.unwrap_or(NotifyError::Unavailable("tentatives épuisées".to_string())))
     }
 }
 

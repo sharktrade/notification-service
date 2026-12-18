@@ -3,6 +3,8 @@ pub mod dispatcher;
 pub mod http;
 pub mod providers;
 
+pub use dispatcher::Dispatcher;
+
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 

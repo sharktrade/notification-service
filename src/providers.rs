@@ -2,7 +2,7 @@ use crate::{
     Channel, DeliveryReport, Notification, NotificationProvider, NotifyError, NotifyResult,
 };
 use async_trait::async_trait;
-
+use lettre::AsyncTransport;
 // ---------------------------------------------------------------------------
 // Email
 // ---------------------------------------------------------------------------
@@ -50,13 +50,13 @@ impl NotificationProvider for SmtpEmailProvider {
             .email
             .as_deref()
             .ok_or(NotifyError::MissingField("email"))?;
-        let email = lettre::Message::builder()
+            let email = lettre::Message::builder()
             .from(
-                self.from
-                    .parse()
-                    .map_err(|e| NotifyError::Config(e.to_string()))?,
+              self.from
+              .parse::<lettre::message::Mailbox>()
+              .map_err(|e| NotifyError::Config(e.to_string()))?,
             )
-            .to(to.parse().map_err(|e| NotifyError::Config(e.to_string()))?)
+            .to(to.parse::<lettre::message::Mailbox>().map_err(|e| NotifyError::Config(e.to_string()))?)
             .subject(&n.subject)
             .body(n.body.clone())
             .map_err(|e| NotifyError::Config(e.to_string()))?;

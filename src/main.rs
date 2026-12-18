@@ -1,3 +1,4 @@
+use notification_service::Notification;
 use notification_service::config::Config;
 use notification_service::dispatcher::Dispatcher;
 use notification_service::http;

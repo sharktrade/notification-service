@@ -31,7 +31,7 @@ impl Default for ServerConfig {
     }
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize,Default)]
 #[serde(default)]
 pub struct SmtpConfig {
     pub enabled: bool,
@@ -44,7 +44,7 @@ pub struct SmtpConfig {
     pub test_to: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Default)]
 #[serde(default)]
 pub struct SendGridConfig {
     pub enabled: bool,
@@ -52,7 +52,7 @@ pub struct SendGridConfig {
     pub from: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Default)]
 #[serde(default)]
 pub struct TwilioConfig {
     pub enabled: bool,
@@ -61,7 +61,7 @@ pub struct TwilioConfig {
     pub from: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Default)]
 #[serde(default)]
 pub struct OvhSmsConfig {
     pub enabled: bool,
@@ -70,14 +70,14 @@ pub struct OvhSmsConfig {
     pub sender: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Default)]
 #[serde(default)]
 pub struct SlackConfig {
     pub enabled: bool,
     pub default_webhook_url: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Default)]
 #[serde(default)]
 pub struct TelegramConfig {
     pub enabled: bool,
