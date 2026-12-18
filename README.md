@@ -94,17 +94,85 @@ curl -X POST localhost:8080/notify -H 'content-type: application/json' -d '{
 - ✅ Bugs corrigés lors des reviews : endpoint Telegram inutilisé, imports morts
 - ✅ Build vérifié : `cargo build` passe sans erreur sur le serveur IONOS (Rust stable, profile dev), commit `8608a9` poussé sur GitHub.
 
-## Test d'envoi d'email (o2switch)
+## Exemple complet : envoi d'emails via o2switch
 
-Config prête pour l'hébergeur o2switch : SMTP `smtp.o2switch.net:587` en STARTTLS, compte et expéditeur `contact@tradintape.com`, mot de passe lu depuis la variable d'environnement `SMTP_PASS` (interpolation `${SMTP_PASS}`).
+Cas d'usage réel : hébergement mutualisé o2switch, emails transactionnels via le SMTP mutualisé (`smtp.o2switch.net:587`, STARTTLS).
 
-```bash
-export SMTP_PASS='mot-de-passe-o2switch'
-cargo run -- send-test                 # → contact@tradintape.com (smtp.test_to)
-cargo run -- send-test autre@foo.com  # destinataire explicite
+### 1. Fichier de config dédié
+
+`config.o2switch.toml` (uniquement SMTP, le reste désactivé) :
+
+```toml
+[server]
+bind = "127.0.0.1:8080"
+log_level = "info"
+
+[smtp]
+enabled = true
+host = "smtp.o2switch.net"
+port = 587              # STARTTLS ; 465 (SSL) et 26 fonctionnent aussi
+from = "contact@tradintape.com"
+user = "contact@tradintape.com"   # compte = adresse email complète o2switch
+pass = "${SMTP_PASS}"            # jamais le mot de passe en clair dans le fichier
+test_to = "contact@tradintape.com"
+
+[retry]
+max_attempts = 3
+base_delay_ms = 500
 ```
 
-Le mode `send-test` charge la même config, monte uniquement les providers activés, envoie une `Notification` de test, affiche le provider utilisé et quitte (exit code 0, ou 2 en échec).
+Notes :
+- `from` doit être une adresse **chez o2switch** (le SMTP mutualisé refuse l'envoi depuis un domaine externe) ; pour un autre expéditeur, il doit d'abord être déclaré dans cPanel.
+- Les autres sections (`[sendgrid]`, `[slack]`, …) absentes du fichier = providers non montés.
+
+### 2. Variable d'environnement
+
+```bash
+export SMTP_PASS='mot-de-passe-du-compte-email-o2switch'
+```
+
+### 3. Test d'envoi
+
+```bash
+cargo build --release
+./target/release/notification-service send-test config.o2switch.toml
+# → ✅ email de test envoyé à contact@tradintape.com via smtp
+./target/release/notification-service send-test config.o2switch.toml autre@foo.com
+# → destinataire explicite
+```
+
+Réussite : exit 0. Échec (SMTP injoignable, auth refusée) : exit 2 avec le message d'erreur.
+
+### 4. Lancement en service
+
+```bash
+./target/release/notification-service config.o2switch.toml
+# INFO notification-service démarré addr=127.0.0.1:8080 config=config.o2switch.toml
+```
+
+### 5. Envoi depuis un pipeline ou un cron
+
+```bash
+curl -s -X POST localhost:8080/notify -H 'content-type: application/json' -d '{
+  "channel": "email",
+  "recipient": { "email": "destinataire@example.com" },
+  "subject": "Pipeline EODHD",
+  "body": "Ingestion terminée : 0 erreur.",
+  "priority": "normal"
+}'
+# → {"provider_id":"smtp","external_id":null}
+```
+
+`channel: "critical"` doublera les tentatives de retry.
+
+### 6. En crontab o2switch (sans serveur permanent)
+
+```cron
+# Test quotidien à 8h, log vers ~/logs
+SMTP_PASS='mot-de-passe' /home/user/notification-service send-test /home/user/config.o2switch.toml >> ~/logs/notify.log 2>&1
+```
+
+Le mode `send-test` charge la même config, monte uniquement les providers activés, envoie une `Notification` de test, affiche le provider utilisé et quitte.
 
 ## Tests recommandés (volontairement minimaux)
 

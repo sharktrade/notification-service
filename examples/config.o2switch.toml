@@ -1,0 +1,27 @@
+# Exemple complet pour o2switch (SMTP mutualisé).
+# Usage :
+#   export SMTP_PASS='mot-de-passe-du-compte-email'
+#   ./notification-service send-test config.o2switch.toml
+#   ./notification-service config.o2switch.toml   # mode service HTTP
+
+[server]
+bind = "127.0.0.1:8080"
+log_level = "info"
+
+[smtp]
+enabled = true
+# o2switch : SMTP mutualisé, port 587 avec STARTTLS (465 SSL et 26 marchent aussi).
+host = "smtp.o2switch.net"
+port = 587
+# Doit être une adresse déclarée chez o2switch (cPanel).
+from = "contact@tradintape.com"
+# Compte = adresse email complète o2switch.
+user = "contact@tradintape.com"
+# Mot de passe injecté depuis l'environnement, jamais en clair ici.
+pass = "${SMTP_PASS}"
+# Destinataire par défaut du mode send-test.
+test_to = "contact@tradintape.com"
+
+[retry]
+max_attempts = 3
+base_delay_ms = 500
