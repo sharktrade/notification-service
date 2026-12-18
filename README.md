@@ -92,7 +92,7 @@ curl -X POST localhost:8080/notify -H 'content-type: application/json' -d '{
 - ✅ Syntaxe des 5 fichiers validée avec rustc (édition 2021)
 - ✅ Versions des dépendances vérifiées contre crates.io (lettre 0.11, reqwest 0.12, axum 0.7, thiserror 2)
 - ✅ Bugs corrigés lors des reviews : endpoint Telegram inutilisé, imports morts
-- ⚠️ `cargo check` complet avec dépendances **non exécuté** : le sandbox Vibe n'a pas de linker C (impossible de compiler les proc-macros serde/thiserror). À lancer sur le PC ou le sandbox Claude — coller la sortie en cas d'erreur pour correction immédiate.
+- ✅ Build vérifié : `cargo build` passe sans erreur sur le serveur IONOS (Rust stable, profile dev), commit `8608a9` poussé sur GitHub.
 
 ## Test d'envoi d'email (o2switch)
 
